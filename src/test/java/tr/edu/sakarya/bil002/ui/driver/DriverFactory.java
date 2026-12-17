@@ -40,6 +40,11 @@ public final class DriverFactory {
         return driver;
     }
 
+    /** Geçerli thread için açık bir tarayıcı oturumu var mı? */
+    public static boolean isStarted() {
+        return DRIVER.get() != null;
+    }
+
     /** Tarayıcıyı kapatır ve ThreadLocal kaydını temizler (bellek sızıntısını önler). */
     public static void quit() {
         WebDriver driver = DRIVER.get();

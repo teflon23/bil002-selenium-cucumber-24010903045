@@ -33,7 +33,8 @@ public class Hooks {
     @After
     public void closeBrowser(Scenario scenario) {
         try {
-            if (scenario.isFailed()) {
+            // Tarayıcı hiç açılamadıysa asıl hatayı gizlememek için ekran görüntüsü denenmez.
+            if (scenario.isFailed() && DriverFactory.isStarted()) {
                 captureScreenshot(scenario);
             }
         } finally {
@@ -46,7 +47,7 @@ public class Hooks {
         scenario.attach(png, "image/png", scenario.getName());
         try {
             Files.createDirectories(SCREENSHOT_DIR);
-            String fileName = scenario.getName().replaceAll("[^a-zA-Z0-9-_]", "_") + ".png";
+            String fileName = scenario.getName().replaceAll("[^\\p{L}\\p{N}_-]+", "_") + ".png";
             Files.write(SCREENSHOT_DIR.resolve(fileName), png);
         } catch (IOException e) {
             scenario.log("Ekran görüntüsü dosyaya yazılamadı: " + e.getMessage());
