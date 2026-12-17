@@ -12,8 +12,6 @@ public class HeaderComponent extends BasePage {
     private static final By CART_BADGE = By.cssSelector("[data-test='shopping-cart-badge']");
     private static final By MENU_BUTTON = By.id("react-burger-menu-btn");
     private static final By LOGOUT_LINK = By.cssSelector("[data-test='logout-sidebar-link']");
-    private static final By RESET_LINK = By.cssSelector("[data-test='reset-sidebar-link']");
-    private static final By CLOSE_MENU_BUTTON = By.id("react-burger-cross-btn");
 
     public HeaderComponent(WebDriver driver) {
         super(driver);
@@ -44,12 +42,5 @@ public class HeaderComponent extends BasePage {
         click(MENU_BUTTON);
         click(LOGOUT_LINK);
         return new LoginPage(driver);
-    }
-
-    /** Uygulamanın kendi "Reset App State" menüsüyle sepeti temizler (test izolasyonu için). */
-    public void resetAppState() {
-        click(MENU_BUTTON);
-        click(RESET_LINK);
-        click(CLOSE_MENU_BUTTON);
     }
 }

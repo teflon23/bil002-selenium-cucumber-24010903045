@@ -26,7 +26,6 @@
         <headless>false</headless>
         <baseUrl>https://www.saucedemo.com</baseUrl>
         <timeout>10</timeout>
-        <cucumber.filter.tags/>
     </properties>
 
     <dependencyManagement>
@@ -97,7 +96,6 @@
                         <headless>${headless}</headless>
                         <baseUrl>${baseUrl}</baseUrl>
                         <timeout>${timeout}</timeout>
-                        <cucumber.filter.tags>${cucumber.filter.tags}</cucumber.filter.tags>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
