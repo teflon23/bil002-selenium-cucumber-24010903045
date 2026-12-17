@@ -1,0 +1,66 @@
+name: UI Tests (Selenium + Cucumber)
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  ui-tests:
+    name: headless-chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Kodu çek (checkout)
+        uses: actions/checkout@v7
+
+      - name: Java 17 kurulumu (Temurin) + Maven cache
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Checkstyle kontrolü
+        run: mvn -B checkstyle:check
+
+      - name: Cucumber senaryolarını headless Chrome ile çalıştır
+        # ubuntu-latest imajında Google Chrome kurulu gelir; uyumlu chromedriver'ı Selenium Manager indirir.
+        run: mvn -B test -Pheadless
+
+      - name: Test özeti
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          total = failed = skipped = 0
+          for path in glob.glob("target/surefire-reports/TEST-*.xml"):
+              root = ET.parse(path).getroot()
+              total += int(root.get("tests", 0))
+              failed += int(root.get("failures", 0)) + int(root.get("errors", 0))
+              skipped += int(root.get("skipped", 0))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("## Selenium + Cucumber sonuçları\n\n")
+              out.write("| Toplam | Geçen | Başarısız | Atlanan |\n|---:|---:|---:|---:|\n")
+              out.write(f"| {total} | {total - failed - skipped} | {failed} | {skipped} |\n")
+          print(f"toplam={total} basarisiz={failed} atlanan={skipped}")
+          PY
+
+      - name: Cucumber HTML/JSON raporunu yükle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cucumber-report
+          path: target/cucumber-reports/
+          if-no-files-found: warn
+
+      - name: Hata ekran görüntülerini yükle
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: target/screenshots/
+          if-no-files-found: ignore
